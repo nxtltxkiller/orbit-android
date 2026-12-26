@@ -104,6 +104,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         invalidate();
         mAccountList.add(account.username);
         reloadAccounts(false, mAccountList.size() -1);
+        if (this.mOnChange != null) this.mOnChange.run();
     };
 
     private final ErrorListener mErrorListener = errorMessage -> {
@@ -189,6 +190,12 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
         float bottom = getHeight() - mLoginBarPaint.getStrokeWidth()/2;
         canvas.drawLine(0, bottom, mLoginBarWidth, bottom, mLoginBarPaint);
     }
+
+    /** Orbit's own screen chooses and removes accounts by name; this view stays in charge of signing in. */
+    public void pick(String name) { int i = mAccountList.indexOf(name); if (i > 0) { pickAccount(i); if (mSelectecAccount != null) performLogin(mSelectecAccount); } }
+    public void remove(String name) { int i = mAccountList.indexOf(name); if (i > 0) { mSelectecAccount = null; removeAccount(i); } }
+    private Runnable mOnChange;
+    public void onChange(Runnable r) { mOnChange = r; }
 
     public void removeCurrentAccount(){
         removeAccount(getSelectedItemPosition());

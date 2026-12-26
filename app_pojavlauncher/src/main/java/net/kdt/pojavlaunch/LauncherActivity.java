@@ -38,6 +38,7 @@ import net.kdt.pojavlaunch.extra.ExtraCore;
 import net.kdt.pojavlaunch.extra.ExtraListener;
 import net.kdt.pojavlaunch.fragments.MainMenuFragment;
 import net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment;
+import net.kdt.pojavlaunch.fragments.OrbitHomeFragment;
 import net.kdt.pojavlaunch.fragments.SelectAuthFragment;
 import net.kdt.pojavlaunch.lifecycle.ContextAwareDoneListener;
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor;
@@ -140,6 +141,16 @@ public class LauncherActivity extends BaseActivity {
         public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
             mSettingsButton.setImageDrawable(ContextCompat.getDrawable(getBaseContext(), f instanceof MainMenuFragment
                     ? R.drawable.ic_menu_settings : R.drawable.ic_menu_home));
+            if (f.getId() != R.id.container_fragment) return;   // a dialog or a part of a page
+            // Orbit's screen fills the window; every other page has the bar with the account and the way home
+            boolean orbit = f instanceof OrbitHomeFragment && ((OrbitHomeFragment) f).isWeb();
+            View background = findViewById(R.id.orbit_background);
+            if (background != null) background.setVisibility(orbit ? View.GONE : View.VISIBLE);
+            mSettingsButton.setVisibility(orbit ? View.GONE : View.VISIBLE);
+            mAccountSpinner.setVisibility(orbit ? View.INVISIBLE : View.VISIBLE);   // it must stay laid out: it does the signing in
+            android.view.ViewGroup.LayoutParams p = mAccountSpinner.getLayoutParams();
+            p.height = orbit ? 1 : getResources().getDimensionPixelSize(R.dimen.orbit_bar); mAccountSpinner.setLayoutParams(p);
+            mProgressLayout.cover(orbit);
         }
     };
 
@@ -299,7 +310,7 @@ public class LauncherActivity extends BaseActivity {
             fragmentManager.beginTransaction()
                     .setReorderingAllowed(true)
                     .addToBackStack("ROOT")
-                    .add(R.id.container_fragment, MainMenuFragment.class, null, "ROOT").commit();
+                    .add(R.id.container_fragment, OrbitHomeFragment.class, null, "ROOT").commit();
         }
 
 
@@ -394,7 +405,9 @@ public class LauncherActivity extends BaseActivity {
         }
 
         // Check if we are at the root then
-        if(getVisibleFragment("ROOT") != null){
+        Fragment root = getVisibleFragment("ROOT");
+        if(root instanceof OrbitHomeFragment && ((OrbitHomeFragment) root).isWeb()) { ((OrbitHomeFragment) root).back(this::finish); return; }
+        if(root != null){
             finish();
         }
 
@@ -488,5 +501,6 @@ public class LauncherActivity extends BaseActivity {
         mSettingsButton = findViewById(R.id.setting_button);
         mAccountSpinner = findViewById(R.id.account_spinner);
         mProgressLayout = findViewById(R.id.progress_layout);
+        mAccountSpinner.onChange(() -> { Fragment f = getSupportFragmentManager().findFragmentByTag("ROOT"); if (f instanceof OrbitHomeFragment) ((OrbitHomeFragment) f).sendState(); });
     }
 }

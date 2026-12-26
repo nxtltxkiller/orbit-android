@@ -527,7 +527,7 @@
     <string name="orbit_gyro_flick">Flick boost</string>
     <string name="orbit_gyro_flick_desc">Fast turns move up to 1.8x further, so 180s need less wrist. Slow aim stays 1:1.</string>
     <string name="orbit_phone_hud">Phone health overlay</string>
-    <string name="orbit_phone_hud_desc">Battery, battery temperature and free RAM in the corner while playing. Turns red when the phone gets hot.</string>
+    <string name="orbit_phone_hud_desc">Battery, battery temperature and free RAM in the corner while playing. Turns orange when the phone gets hot.</string>
     <string name="orbit_tools_title">Orbit tools</string>
     <string name="orbit_tools_desc">Auto-Optimize for this phone, Free up RAM, WASD controls.</string>
     <string name="orbit_tools_category">Orbit tools</string>

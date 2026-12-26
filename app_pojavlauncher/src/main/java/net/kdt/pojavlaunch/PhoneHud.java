@@ -19,7 +19,7 @@ import java.util.Locale;
 
 /** Orbit: a small in-game corner readout of live CPS (attack / use button taps per second), battery %,
  *  battery temperature and free RAM, so a phone that is about to throttle shows it before the frame rate
- *  drops. Turns red at 42 C and above. CPS refreshes 4x a second; battery and RAM every 2 s. */
+ *  drops. Turns orange at 42 C and above. CPS refreshes 4x a second; battery and RAM every 2 s. */
 public final class PhoneHud {
     private static final int HOT_C = 42;
     private final Activity mActivity;
@@ -63,7 +63,8 @@ public final class PhoneHud {
         mView = new TextView(mActivity);
         mView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         mView.setTextColor(0xFFF5F6F7);
-        mView.setBackgroundColor(0x8005070A);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(); bg.setColor(0xA6101114); bg.setCornerRadius(9 * mActivity.getResources().getDisplayMetrics().density); mView.setBackground(bg);
+        mView.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(mActivity, R.font.poppins_semibold));
         int p = (int) (4 * mActivity.getResources().getDisplayMetrics().density);
         mView.setPadding(p * 2, p, p * 2, p);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
@@ -78,7 +79,7 @@ public final class PhoneHud {
     private void update() {
         if (mTicks++ % 8 == 0) samplePhone();
         mView.setText(String.format(Locale.ROOT, "CPS %d | %d   %s", cps(0), cps(1), mPhone));
-        mView.setTextColor(mHot ? Color.rgb(255, 100, 100) : 0xFFF5F6F7);
+        mView.setTextColor(mHot ? Color.rgb(255, 180, 107) : 0xFFF5F6F7);
     }
 
     private void samplePhone() {

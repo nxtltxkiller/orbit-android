@@ -51,14 +51,14 @@ public class MainMenuFragment extends Fragment {
 
     private mcVersionSpinner mVersionSpinner;
     // Orbit: pick another launcher's game folder (Mojo / Pojav show it in the system picker)
-    private final androidx.activity.result.ActivityResultLauncher<android.net.Uri> mImportPicker =
+    protected final androidx.activity.result.ActivityResultLauncher<android.net.Uri> mImportPicker =
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(),
                     uri -> OrbitImporter.start(requireActivity(), uri));
 
     private static final String ORBIT_PACK_URL = "https://github.com/nxtltxkiller/orbit-android/releases/latest/download/Orbit-Android.mrpack";
 
     /** Orbit: download the latest Orbit pack and install it as a profile (Minecraft, Fabric, mods, packs, settings). */
-    private void getOrbitPack() {
+    protected void getOrbitPack() {
         final android.app.Activity act = requireActivity();
         Toast.makeText(act, R.string.orbit_get_pack_start, Toast.LENGTH_SHORT).show();
         PojavApplication.sExecutorService.execute(() -> {
@@ -98,7 +98,7 @@ public class MainMenuFragment extends Fragment {
         mNewsButton.setOnClickListener(v -> getOrbitPack());
         // Orbit: in-app updates (tap), the website is still a long-press away
         mDiscordButton.setOnClickListener(v -> OrbitUpdater.check(requireActivity(), true));
-        mDiscordButton.setOnLongClickListener(v -> { Tools.openURL(requireActivity(), "https://orbit-launcher-mc.netlify.app"); return true; });
+        mDiscordButton.setOnLongClickListener(v -> { Tools.openURL(requireActivity(), "https://orbitmc.netlify.app"); return true; });
         OrbitUpdater.checkOnLaunch(requireActivity());
         view.findViewById(R.id.orbit_import_button).setOnClickListener(v -> new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.orbit_import_how_title).setMessage(R.string.orbit_import_how)
@@ -114,7 +114,20 @@ public class MainMenuFragment extends Fragment {
         } else mInstallJarButton.setOnClickListener(v -> hasNoOnlineProfileDialog(requireActivity()));
         mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
 
-        mPlayButton.setOnClickListener(v -> {
+        mPlayButton.setOnClickListener(v -> play());
+
+        mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
+
+        mOpenDirectoryButton.setOnClickListener((v)-> openGameFolder());
+
+
+        mNewsButton.setOnLongClickListener((v)->{
+            Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
+            return true;
+        });
+    }
+
+    protected void play() {
             if (Tools.hasMods("sodium") && !(LauncherPreferences.DEFAULT_PREF.getBoolean("sodium_override", false))) {
                 AlertDialog sodiumWarningDialog = new AlertDialog.Builder(requireContext())
                         .setTitle(R.string.sodium_warning_title)
@@ -126,25 +139,22 @@ public class MainMenuFragment extends Fragment {
                         .create();
                 sodiumWarningDialog.show();
             } else ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true);
-        });
+    }
 
-        mShareLogsButton.setOnClickListener((v) -> shareLog(requireContext()));
-
-        mOpenDirectoryButton.setOnClickListener((v)-> {
-            if (Tools.isDemoProfile(v.getContext())){ // Say a different message when on demo profile since they might see the hidden demo folder
+    protected void openGameFolder() {
+            if (Tools.isDemoProfile(requireContext())){ // Say a different message when on demo profile since they might see the hidden demo folder
                 hasNoOnlineProfileDialog(getActivity(), getString(R.string.demo_unsupported), getString(R.string.change_account));
             } else if (!hasOnlineProfile()) { // Otherwise display the generic pop-up to log in
                 hasNoOnlineProfileDialog(requireActivity());
-            } else openPath(v.getContext(), getCurrentProfileDirectory(), false);
-
-        });
-
-
-        mNewsButton.setOnLongClickListener((v)->{
-            Tools.swapFragment(requireActivity(), GamepadMapperFragment.class, GamepadMapperFragment.TAG, null);
-            return true;
-        });
+            } else openPath(requireContext(), getCurrentProfileDirectory(), false);
     }
+
+    protected void installJarFile() {
+        if (hasOnlineProfile()) runInstallerWithConfirmation(false); else hasNoOnlineProfileDialog(requireActivity());
+    }
+
+    /** For the web screen, which has no version spinner. */
+    protected void resumeOnly() { super.onResume(); }
 
     private File getCurrentProfileDirectory() {
         String currentProfile = LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, null);

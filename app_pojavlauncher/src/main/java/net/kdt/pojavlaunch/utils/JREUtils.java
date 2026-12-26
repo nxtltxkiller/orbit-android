@@ -464,6 +464,7 @@ public class JREUtils {
 
                 "-Dnet.minecraft.clientmodname=" + Tools.APP_NAME,
                 "-Dfml.earlyprogresswindow=false", //Forge 1.14+ workaround
+                "-Dorbit.hz=" + Math.round(net.kdt.pojavlaunch.OrbitTune.hz(ctx)), // for the Orbit Mobile mod
                 "-Dloader.disable_forked_guis=true",
                 "-Djdk.lang.Process.launchMechanism=FORK" // Default is POSIX_SPAWN which requires starting jspawnhelper, which doesn't work on Android
         ));

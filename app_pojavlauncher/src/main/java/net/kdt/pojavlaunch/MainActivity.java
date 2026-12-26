@@ -389,6 +389,8 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         GyroControl.onTouch(ev);
+        // Android normally keeps finger moves until the next screen update; this hands them over as they come, for this touch
+        if (LauncherPreferences.PREF_FAST_TOUCH && ev.getActionMasked() == MotionEvent.ACTION_DOWN) getWindow().getDecorView().requestUnbufferedDispatch(ev);
         return super.dispatchTouchEvent(ev);
     }
 

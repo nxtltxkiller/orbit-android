@@ -29,7 +29,8 @@ import java.security.MessageDigest;
  */
 public final class OrbitUpdater {
     private static final String API = "https://api.github.com/repos/nxtltxkiller/orbit-android/releases/latest";
-    private static final String APK = "Orbit-Android-debug.apk", SUMS = "SHA256SUMS.txt", KEY = "orbit_update";
+    public static final String KEY = "orbit_update";
+    private static final String APK = "Orbit-Android-debug.apk", SUMS = "SHA256SUMS.txt";
     private static boolean sCheckedThisRun;
 
     private OrbitUpdater() { }

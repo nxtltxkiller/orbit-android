@@ -24,6 +24,48 @@ public final class LowLatency {
 
     public LowLatency(Activity activity) { mActivity = activity; }
 
+    // ------------------------------------------------------------------ processor hints (Android 12+)
+    // Android raises the clock only after it has seen a thread work hard for a while. A hint session says how long a frame may take
+    // and how long the game's busiest thread worked, so the clock goes up before frames are late, and down again in menus.
+    private android.os.Handler mHints; private android.os.HandlerThread mHintThread; private Object mSession; private int mTid; private long mCpu, mWall, mTarget;
+    private void startHints() {
+        if (!LauncherPreferences.PREF_PERF_HINT || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || mHints != null) return;
+        mTarget = (long) (1e9 / Math.max(30, OrbitTune.hz(mActivity)));
+        mHintThread = new android.os.HandlerThread("Orbit hints"); mHintThread.start(); mHints = new android.os.Handler(mHintThread.getLooper()); mHints.post(this::hint);
+    }
+    private void stopHints() {
+        if (mHints == null) return;
+        android.os.Handler h = mHints; android.os.HandlerThread t = mHintThread; mHints = null; mHintThread = null;
+        h.post(() -> { closeSession(); t.quitSafely(); });
+    }
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.S) private void closeSession() { if (mSession != null) ((android.os.PerformanceHintManager.Session) mSession).close(); mSession = null; mTid = 0; }
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.S) private void hint() {
+        android.os.Handler h = mHints; if (h == null) return;
+        long next = 100;
+        try {
+            if (mSession == null) {
+                mTid = busiest(); next = 3000;
+                android.os.PerformanceHintManager m = mActivity.getSystemService(android.os.PerformanceHintManager.class);
+                if (mTid == 0 || m == null) { h.postDelayed(this::hint, next); return; }
+                mSession = m.createHintSession(new int[]{mTid}, mTarget); if (mSession == null) return;   // this phone does not support it
+                mCpu = cpu(mTid); mWall = android.os.SystemClock.elapsedRealtimeNanos(); next = 100;
+            } else {
+                long c = cpu(mTid), w = android.os.SystemClock.elapsedRealtimeNanos(); if (c < 0) { closeSession(); h.postDelayed(this::hint, 3000); return; }
+                double load = Math.min(1, (c - mCpu) / (double) Math.max(1, w - mWall)); mCpu = c; mWall = w;
+                ((android.os.PerformanceHintManager.Session) mSession).reportActualWorkDuration(Math.max(1, (long) (mTarget * (load > .92 ? 1.25 : load))));   // a thread that never rests is late
+            }
+        } catch (Throwable t) { mSession = null; return; }
+        h.postDelayed(this::hint, next);
+    }
+    /** The thread of this process that has used the most processor time: in the game that is the one that draws. */
+    private static int busiest() {
+        java.io.File[] all = new java.io.File("/proc/self/task").listFiles(); long most = 2_000_000_000L; int tid = 0;
+        if (all != null) for (java.io.File f : all) try { int id = Integer.parseInt(f.getName()); long c = cpu(id); if (c > most) { most = c; tid = id; } } catch (NumberFormatException ignored) { }
+        return tid;
+    }
+    /** Processor time of a thread in ns, -1 when it is gone. */
+    private static long cpu(int tid) { try { String s = Tools.read("/proc/self/task/" + tid + "/schedstat"); return Long.parseLong(s.substring(0, s.indexOf(' '))); } catch (Exception e) { return -1; } }
+
     /** Call once the game window exists (refresh rate and post-processing are window settings). */
     public void setupWindow() {
         if (!LauncherPreferences.PREF_LOW_LATENCY) return;
@@ -44,6 +86,7 @@ public final class LowLatency {
     }
 
     public void acquire() {
+        startHints();
         if (!LauncherPreferences.PREF_LOW_LATENCY || mLock != null) return;
         try {
             WifiManager wm = (WifiManager) mActivity.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
@@ -55,6 +98,7 @@ public final class LowLatency {
     }
 
     public void release() {
+        stopHints();
         try { if (mLock != null && mLock.isHeld()) mLock.release(); } catch (Throwable ignored) { }
         mLock = null;
     }

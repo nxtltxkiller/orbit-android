@@ -60,6 +60,10 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
     private LinearLayout mLinearLayout;
     private TextView mTaskNumberDisplayer;
     private ImageView mFlipArrow;
+    private boolean mCovered, mBusy;
+
+    /** Orbit's own screen shows the progress itself. */
+    public void cover(boolean covered) { mCovered = covered; setVisibility(mBusy && !covered ? VISIBLE : GONE); }
 
 
 
@@ -119,9 +123,12 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
         post(()->{
             if(tc > 0) {
                 mTaskNumberDisplayer.setText(getContext().getString(R.string.progresslayout_tasks_in_progress, tc));
-                setVisibility(VISIBLE);
-            }else
+                mBusy = true;
+                setVisibility(mCovered ? GONE : VISIBLE);
+            }else {
+                mBusy = false;
                 setVisibility(GONE);
+            }
         });
     }
 
