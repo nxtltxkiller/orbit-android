@@ -1,0 +1,431 @@
+{
+ "mControlDataList": [
+  {
+   "bgColor": 1291845632,
+   "cornerRadius": 100,
+   "displayInGame": true,
+   "displayInMenu": false,
+   "dynamicX": "${screen_width} - ${width} - (px(22.0) / 100.0 * ${preferred_scale})",
+   "dynamicY": "${screen_height} - ${height} - (px(30.0) / 100.0 * ${preferred_scale})",
+   "height": 76.0,
+   "isSwipeable": false,
+   "isToggle": false,
+   "keycodes": [
+    32,
+    0,
+    0,
+    0
+   ],
+   "name": "Jump",
+   "opacity": 1.0,
+   "passThruEnabled": false,
+   "strokeColor": -1,
+   "strokeWidth": 0.0,
+   "width": 76.0
+  },
+  {
+   "bgColor": 1291845632,
+   "cornerRadius": 100,
+   "displayInGame": true,
+   "displayInMenu": false,
+   "dynamicX": "${screen_width} - ${width} - (px(112.0) / 100.0 * ${preferred_scale})",
+   "dynamicY": "${screen_height} - ${height} - (px(18.0) / 100.0 * ${preferred_scale})",
+   "height": 58.0,
+   "isSwipeable": false,
+   "isToggle": false,
+   "keycodes": [
+    340,
+    0,
+    0,
+    0
+   ],
+   "name": "Sneak",
+   "opacity": 1.0,
+   "passThruEnabled": false,
+   "strokeColor": -1,
+   "strokeWidth": 0.0,
+   "width": 58.0
+  },
+  {
+   "bgColor": 1291845632,
+   "cornerRadius": 100,
+   "displayInGame": true,
+   "displayInMenu": false,
+   "dynamicX": "${screen_width} - ${width} - (px(108.0) / 100.0 * ${preferred_scale})",
+   "dynamicY": "${screen_height} - ${height} - (px(92.0) / 100.0 * ${preferred_scale})",
+   "height": 66.0,
+   "isSwipeable": false,
+   "isToggle": false,
+   "keycodes": [
+    -3,
+    0,
+    0,
+    0
+   ],
+   "name": "Hit",
+   "opacity": 1.0,
+   "passThruEnabled": false,
+   "strokeColor": -1,
+   "strokeWidth": 0.0,
+   "width": 66.0
+  },
+  {
+   "bgColor": 1291845632,
+   "cornerRadius": 100,
+   "displayInGame": true,
+   "displayInMenu": false,
+   "dynamicX": "${screen_width} - ${width} - (px(26.0) / 100.0 * ${preferred_scale})",
+   "dynamicY": "${screen_height} - ${height} - (px(122.0) / 100.0 * ${preferred_scale})",
+   "height": 66.0,
+   "isSwipeable": false,
+   "isToggle": false,
+   "keycodes": [
+    -4,
+    0,
+    0,
+    0
+   ],
+   "name": "Use",
+   "opacity": 1.0,
+   "passThruEnabled": false,
+   "strokeColor": -1,
+   "strokeWidth": 0.0,
+   "width": 66.0
+  },
+  {
+   "bgColor": 1291845632,
+   "cornerRadius": 100,
+   "displayInGame": true,
+   "displayInMenu": false,
+   "dynamicX": "${screen_width} - ${width} - (px(6.0) / 100.0 * ${preferred_scale})",
+   "dynamicY": "(px(4.0) / 100.0 * ${preferred_scale})",
+   "height": 40.0,
+   "isSwipeable": false,
+   "isToggle": false,
+   "keycodes": [
+    256,
+    0,
+    0,
+    0
+   ],
+   "name": "Pause",
+   "opacity": 1.0,
+   "passThruEnabled": false,
+   "strokeColor": -1,
+   "strokeWidth": 0.0,
+   "width": 74.0
+  },
+  {
+   "bgColor": 1291845632,
+   "cornerRadius": 100,
+   "displayInGame": true,
+   "displayInMenu": false,
+   "dynamicX": "${screen_width} - ${width} - (px(86.0) / 100.0 * ${preferred_scale})",
+   "dynamicY": "(px(4.0) / 100.0 * ${preferred_scale})",
+   "height": 40.0,
+   "isSwipeable": false,
+   "isToggle": false,
+   "keycodes": [
+    69,
+    0,
+    0,
+    0
+   ],
+   "name": "Items",
+   "opacity": 1.0,
+   "passThruEnabled": false,
+   "strokeColor": -1,
+   "strokeWidth": 0.0,
+   "width": 74.0
+  },
+  {
+   "bgColor": 1291845632,
+   "cornerRadius": 100,
+   "displayInGame": false,
+   "displayInMenu": true,
+   "dynamicX": "${screen_width} - ${width} - (px(6.0) / 100.0 * ${preferred_scale})",
+   "dynamicY": "(px(4.0) / 100.0 * ${preferred_scale})",
+   "height": 40.0,
+   "isSwipeable": false,
+   "isToggle": false,
+   "keycodes": [
+    256,
+    0,
+    0,
+    0
+   ],
+   "name": "Back",
+   "opacity": 1.0,
+   "passThruEnabled": false,
+   "strokeColor": -1,
+   "strokeWidth": 0.0,
+   "width": 74.0
+  },
+  {
+   "bgColor": 1291845632,
+   "cornerRadius": 100,
+   "displayInGame": false,
+   "displayInMenu": true,
+   "dynamicX": "${screen_width} - ${width} - (px(86.0) / 100.0 * ${preferred_scale})",
+   "dynamicY": "(px(4.0) / 100.0 * ${preferred_scale})",
+   "height": 40.0,
+   "isSwipeable": false,
+   "isToggle": false,
+   "keycodes": [
+    340,
+    0,
+    0,
+    0
+   ],
+   "name": "Shift",
+   "opacity": 1.0,
+   "passThruEnabled": false,
+   "strokeColor": -1,
+   "strokeWidth": 0.0,
+   "width": 74.0
+  },
+  {
+   "bgColor": 1291845632,
+   "cornerRadius": 100,
+   "displayInGame": false,
+   "displayInMenu": true,
+   "dynamicX": "${screen_width} - ${width} - (px(166.0) / 100.0 * ${preferred_scale})",
+   "dynamicY": "(px(4.0) / 100.0 * ${preferred_scale})",
+   "height": 40.0,
+   "isSwipeable": false,
+   "isToggle": false,
+   "keycodes": [
+    -1,
+    0,
+    0,
+    0
+   ],
+   "name": "Type",
+   "opacity": 1.0,
+   "passThruEnabled": false,
+   "strokeColor": -1,
+   "strokeWidth": 0.0,
+   "width": 74.0
+  }
+ ],
+ "mDrawerDataList": [
+  {
+   "properties": {
+    "bgColor": 1291845632,
+    "cornerRadius": 100,
+    "displayInGame": true,
+    "displayInMenu": true,
+    "dynamicX": "(px(6.0) / 100.0 * ${preferred_scale})",
+    "dynamicY": "(px(4.0) / 100.0 * ${preferred_scale})",
+    "height": 40.0,
+    "isSwipeable": false,
+    "isToggle": false,
+    "keycodes": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "name": "More",
+    "opacity": 1.0,
+    "passThruEnabled": false,
+    "strokeColor": -1,
+    "strokeWidth": 0.0,
+    "width": 74.0
+   },
+   "orientation": "FREE",
+   "buttonProperties": [
+    {
+     "bgColor": 1291845632,
+     "cornerRadius": 100,
+     "displayInGame": true,
+     "displayInMenu": true,
+     "dynamicX": "(px(6.0) / 100.0 * ${preferred_scale})",
+     "dynamicY": "(px(50.0) / 100.0 * ${preferred_scale})",
+     "height": 40.0,
+     "isSwipeable": false,
+     "isToggle": false,
+     "keycodes": [
+      84,
+      0,
+      0,
+      0
+     ],
+     "name": "Chat",
+     "opacity": 1.0,
+     "passThruEnabled": false,
+     "strokeColor": -1,
+     "strokeWidth": 0.0,
+     "width": 74.0
+    },
+    {
+     "bgColor": 1291845632,
+     "cornerRadius": 100,
+     "displayInGame": true,
+     "displayInMenu": true,
+     "dynamicX": "(px(86.0) / 100.0 * ${preferred_scale})",
+     "dynamicY": "(px(50.0) / 100.0 * ${preferred_scale})",
+     "height": 40.0,
+     "isSwipeable": false,
+     "isToggle": false,
+     "keycodes": [
+      70,
+      0,
+      0,
+      0
+     ],
+     "name": "Off hand",
+     "opacity": 1.0,
+     "passThruEnabled": false,
+     "strokeColor": -1,
+     "strokeWidth": 0.0,
+     "width": 74.0
+    },
+    {
+     "bgColor": 1291845632,
+     "cornerRadius": 100,
+     "displayInGame": true,
+     "displayInMenu": true,
+     "dynamicX": "(px(166.0) / 100.0 * ${preferred_scale})",
+     "dynamicY": "(px(50.0) / 100.0 * ${preferred_scale})",
+     "height": 40.0,
+     "isSwipeable": false,
+     "isToggle": false,
+     "keycodes": [
+      81,
+      0,
+      0,
+      0
+     ],
+     "name": "Drop",
+     "opacity": 1.0,
+     "passThruEnabled": false,
+     "strokeColor": -1,
+     "strokeWidth": 0.0,
+     "width": 74.0
+    },
+    {
+     "bgColor": 1291845632,
+     "cornerRadius": 100,
+     "displayInGame": true,
+     "displayInMenu": true,
+     "dynamicX": "(px(246.0) / 100.0 * ${preferred_scale})",
+     "dynamicY": "(px(50.0) / 100.0 * ${preferred_scale})",
+     "height": 40.0,
+     "isSwipeable": false,
+     "isToggle": false,
+     "keycodes": [
+      294,
+      0,
+      0,
+      0
+     ],
+     "name": "View",
+     "opacity": 1.0,
+     "passThruEnabled": false,
+     "strokeColor": -1,
+     "strokeWidth": 0.0,
+     "width": 74.0
+    },
+    {
+     "bgColor": 1291845632,
+     "cornerRadius": 100,
+     "displayInGame": true,
+     "displayInMenu": true,
+     "dynamicX": "(px(6.0) / 100.0 * ${preferred_scale})",
+     "dynamicY": "(px(96.0) / 100.0 * ${preferred_scale})",
+     "height": 40.0,
+     "isSwipeable": false,
+     "isToggle": false,
+     "keycodes": [
+      258,
+      0,
+      0,
+      0
+     ],
+     "name": "Players",
+     "opacity": 1.0,
+     "passThruEnabled": false,
+     "strokeColor": -1,
+     "strokeWidth": 0.0,
+     "width": 74.0
+    },
+    {
+     "bgColor": 1291845632,
+     "cornerRadius": 100,
+     "displayInGame": true,
+     "displayInMenu": true,
+     "dynamicX": "(px(86.0) / 100.0 * ${preferred_scale})",
+     "dynamicY": "(px(96.0) / 100.0 * ${preferred_scale})",
+     "height": 40.0,
+     "isSwipeable": false,
+     "isToggle": false,
+     "keycodes": [
+      -1,
+      0,
+      0,
+      0
+     ],
+     "name": "Keyboard",
+     "opacity": 1.0,
+     "passThruEnabled": false,
+     "strokeColor": -1,
+     "strokeWidth": 0.0,
+     "width": 74.0
+    },
+    {
+     "bgColor": 1291845632,
+     "cornerRadius": 100,
+     "displayInGame": true,
+     "displayInMenu": true,
+     "dynamicX": "(px(166.0) / 100.0 * ${preferred_scale})",
+     "dynamicY": "(px(96.0) / 100.0 * ${preferred_scale})",
+     "height": 40.0,
+     "isSwipeable": false,
+     "isToggle": false,
+     "keycodes": [
+      -9,
+      0,
+      0,
+      0
+     ],
+     "name": "Orbit",
+     "opacity": 1.0,
+     "passThruEnabled": false,
+     "strokeColor": -1,
+     "strokeWidth": 0.0,
+     "width": 74.0
+    }
+   ]
+  }
+ ],
+ "mJoystickDataList": [
+  {
+   "bgColor": 1291845632,
+   "cornerRadius": 0,
+   "displayInGame": true,
+   "displayInMenu": false,
+   "dynamicX": "(px(14.0) / 100.0 * ${preferred_scale})",
+   "dynamicY": "${screen_height} - ${height} - (px(12.0) / 100.0 * ${preferred_scale})",
+   "height": 176.0,
+   "isSwipeable": false,
+   "isToggle": false,
+   "keycodes": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "name": "Stick",
+   "opacity": 1.0,
+   "passThruEnabled": false,
+   "strokeColor": 1291845632,
+   "strokeWidth": 0.0,
+   "width": 176.0,
+   "absolute": false,
+   "forwardLock": false
+  }
+ ],
+ "scaledAt": 100.0,
+ "version": 8
+}

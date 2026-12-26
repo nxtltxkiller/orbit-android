@@ -144,12 +144,16 @@ function drawTune() {
   $('#device').textContent = [TIERS[d.tier], d.ram && Math.round(d.ram / 1024) + ' GB memory', d.cores && d.cores + ' cores', d.hz && Math.round(d.hz) + ' Hz'].filter(Boolean).join(' · ');
   $$('[data-opt]').forEach(b => b.classList.toggle('on', b.dataset.opt === S.preset && b.classList.contains('tap')));
   const opt = (k, v) => { o[k] = v; call('setOption', k, String(v)); }, mob = (k, v) => { m[k] = v; call('setMobile', k, String(v)); };
-  fill('#tuneGame',
+  drawLast(o, m, d, opt, mob);
+  fill('#tuneMain',
     slider('Render distance', 'The strongest setting for frame rate', +(o.renderDistance ?? 8), 2, 16, 1, v => v + ' chunks', v => opt('renderDistance', v)),
-    slider('Frame rate goal', 'Orbit works to hold this', +(m.goal || Math.min(120, Math.round(d.hz || 60))), 30, Math.max(60, Math.round(d.hz || 60)), 5, v => v + ' FPS', v => { mob('goal', v); opt('maxFps', v); }),
+    slider('Frame rate goal', 'Orbit works to hold this', +(m.goal || Math.min(120, Math.round(d.hz || 60))), 30, Math.max(60, Math.round(d.hz || 60)), 5, v => v + ' FPS', v => { mob('goal', v); opt('maxFps', v); }));
+  fill('#tuneGame',
     choice('World picture', 'The world in fewer pixels. The HUD and text stay sharp.', PICTURES, m.picture ?? 'auto', v => mob('picture', v)),
     toggle('Lighter crowds', 'Far mobs and floods of particles step back while the game is under its goal', (m.load ?? 'true') !== 'false', v => mob('load', v)),
-    toggle('Quick reactions', 'At most one finished picture waits for the screen', (m['low-latency'] ?? 'true') !== 'false', v => mob('low-latency', v)));
+    toggle('Quick reactions', 'At most one finished picture waits for the screen', (m['low-latency'] ?? 'true') !== 'false', v => mob('low-latency', v)),
+    toggle('Heat guard', 'Steps back a little before the phone gets hot and slows itself down', (m.heat ?? 'true') !== 'false', v => mob('heat', v)),
+    toggle('Lighter HUD', 'Hearts, hotbar and chat are drawn 30 times a second, and at once when your slot or hearts change', (m.hud ?? '30') !== '0', v => mob('hud', v ? 30 : 0)));
   fill('#tuneDevice',
     slider('Memory', 'Too much makes Android close the game', pref('allocation', 2048), 512, Math.max(1536, Math.min(6144, (d.ram || 4096) - 1536)), 128, v => (v / 1024).toFixed(1) + ' GB', v => setPref('allocation', v)),
     slider('Screen resolution', 'Everything, with the HUD. Try World picture first.', pref('resolutionRatio', 100), 30, 100, 5, v => v + '%', v => setPref('resolutionRatio', v)),
@@ -162,26 +166,48 @@ function drawTune() {
     prefSwitch('bigCoreAffinity', false, 'Fast cores only', 'Helps some phones, slows others. Try it.'),
     row({ name: 'Free up memory', info: 'Asks Android to close other apps in the background', tap: () => call('freeRam') }));
 }
+/** What the last game tells, and the one change that would help most: [text, button, what it does]. */
+function advice(l, chunks) {
+  const to = [120, 90, 60, 45].find(f => f < l.goal) || 30, late = l.fps < l.goal * .85;
+  if (l.heat >= 2 && l.goal > 60) return [`Your phone got hot. A goal of ${to} FPS stays steady for longer.`, `Set ${to} FPS`, { goal: to }];
+  if (late && chunks > 3) return [`Its goal was ${l.goal}. A shorter render distance helps the most.`, `Set ${Math.max(3, chunks - 2)} chunks`, { chunks: Math.max(3, chunks - 2) }];
+  if (late && l.goal > 45) return [`Its goal was ${l.goal}. A goal of ${to} FPS would feel steadier.`, `Set ${to} FPS`, { goal: to }];
+  if (!late && l.low >= l.goal * .8 && l.picture >= 98 && !l.heat && chunks < 10) return ['There is room to spare. You could see further.', `Set ${chunks + 2} chunks`, { chunks: chunks + 2 }];
+  return [l.heat ? 'Your phone got warm, so Orbit stepped back a little.' : late ? '' : 'It ran well. Nothing to change.', null, null];
+}
+function drawLast(o, m, d, opt, mob) {
+  const l = S.last, box = $('#last'); box.hidden = !l?.fps; if (!l?.fps) return;
+  const done = localStorage.getItem('lastDone') === String(l.at), [text, name, change] = advice(l, +(o.renderDistance ?? 8)), b = $('#lastDo'), min = Math.round(l.minutes);
+  $('#lastText').textContent = `${l.fps} FPS, ${l.low} in the slowest moments${min ? `, ${min} minute${min === 1 ? '' : 's'}` : ''}. ${done ? 'Changed. Play again to see the difference.' : text}`;
+  b.hidden = done || !name; b.textContent = name || '';
+  b.onclick = () => { if (change.goal) { mob('goal', change.goal); opt('maxFps', change.goal); } if (change.chunks) opt('renderDistance', change.chunks); localStorage.setItem('lastDone', l.at); drawTune(); };
+}
+$$('.fold').forEach(b => { b.onclick = () => { const on = b.getAttribute('aria-expanded') !== 'true', e = $('#' + b.dataset.fold); b.setAttribute('aria-expanded', on); $('span', b).textContent = on ? 'Fewer options' : 'More options'; e.hidden = !on; if (on) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
 $$('[data-opt]').forEach(b => { b.onclick = () => { S.preset = b.dataset.opt; const r = JSON.parse(call('optimize', b.dataset.opt) || 'null'); if (r) { S = { ...r.state, preset: S.preset }; toast(r.text); } drawTune(); }; });
 
 // ---------------------------------------------------------------- controls
+const LAYOUTS = { 'orbit_simple.json': 'A stick, jump, sneak, hit and use. The rest is under More.', 'orbit_wasd.json': 'Everything on the screen, W A S D to move', 'default.json': 'Everything on the screen, a stick to move' };
 function drawControls() {
-  const gyro = pref('enableGyro', false), pct = v => v + '%';
-  fill('#ctlOpen',
-    row({ name: 'Edit buttons', info: 'Move, resize, add and colour the on-screen buttons', tap: () => call('editControls') }),
-    S.layouts?.length ? choice('Layout', 'Used by every instance that has none of its own', S.layouts.map(l => [l.file, l.name]), S.layout, v => { S.layout = v; call('setLayout', v); }) : null,
-    row({ name: 'Gamepad', info: 'Choose what each button does', tap: () => call('gamepad') }));
-  fill('#ctlTouch',
+  const gyro = pref('enableGyro', false), pct = v => v + '%', order = Object.keys(LAYOUTS), at = l => (order.indexOf(l.file) + 9) % 9;
+  fill('#ctlMain',
+    S.layouts?.length ? choice('Buttons', 'What is on the screen while you play', [...S.layouts].sort((a, b) => (order.includes(b.file) - order.includes(a.file)) || at(a) - at(b)).map(l => [l.file, l.name, LAYOUTS[l.file]]), S.layout, v => { S.layout = v; call('setLayout', v); }) : null,
     slider('Button size', '', pref('buttonscale', 100), 80, 250, 5, pct, v => setPref('buttonscale', v)),
+    row({ name: 'Move buttons', info: 'Drag them where your thumbs are', tap: () => call('editControls') }),
+    prefSwitch('enableGyro', false, 'Gyro aim', 'Turn the phone to aim', () => drawControls()),
+    gyro ? slider('Gyro speed', '', pref('gyroSensX', 100), 10, 300, 5, pct, v => { setPref('gyroSensX', v); setPref('gyroSensY', v); }) : null);
+  fill('#ctlTouch',
     slider('Hold to break', 'How long a touch counts as a hold', pref('timeLongPressTrigger', 300), 100, 1000, 10, v => v + ' ms', v => setPref('timeLongPressTrigger', v)),
     prefSwitch('snapTap', true, 'Last key wins', 'Pressing the opposite direction lets go of the one you hold'),
     prefSwitch('fastTouch', true, 'Fast touch', 'Touches go to the game at once instead of waiting for the next screen update'),
     prefSwitch('disableGestures', false, 'Only buttons', 'No tap to place or hold to break on the world itself'),
     prefSwitch('phoneHud', true, 'Phone overlay', 'Clicks a second, battery, heat and free memory in the corner'));
+  $('#gyroHead').hidden = $('#ctlGyro').hidden = !gyro;
   fill('#ctlGyro',
-    prefSwitch('enableGyro', false, 'Gyro aim', 'Turn the phone to aim', () => drawControls()),
-    ...(gyro ? [slider('Left and right', '', pref('gyroSensX', 100), 10, 300, 5, pct, v => setPref('gyroSensX', v)), slider('Up and down', '', pref('gyroSensY', 100), 10, 300, 5, pct, v => setPref('gyroSensY', v)), slider('Deadzone', 'Ignores shaky hands', pref('gyroDeadzone', 0), 0, 50, 1, v => v, v => setPref('gyroDeadzone', v)),
-      prefSwitch('gyroSmoothing', true, 'Smoothing', 'Off reacts quicker, on is steadier'), prefSwitch('gyroTouchToAim', false, 'Touch to aim', 'Only aims while a finger is on the screen'), prefSwitch('gyroFlickBoost', false, 'Flick boost', 'Fast turns go up to 1.8 times further')] : []));
+    slider('Up and down', 'On its own, if you want it slower or faster than left and right', pref('gyroSensY', 100), 10, 300, 5, pct, v => setPref('gyroSensY', v)), slider('Deadzone', 'Ignores shaky hands', pref('gyroDeadzone', 0), 0, 50, 1, v => v, v => setPref('gyroDeadzone', v)),
+    prefSwitch('gyroSmoothing', true, 'Smoothing', 'Off reacts quicker, on is steadier'), prefSwitch('gyroTouchToAim', false, 'Touch to aim', 'Only aims while a finger is on the screen'), prefSwitch('gyroFlickBoost', false, 'Flick boost', 'Fast turns go up to 1.8 times further'));
+  fill('#ctlKeys',
+    row({ name: 'Gamepad', info: 'Choose what each button does', tap: () => call('gamepad') }),
+    row({ name: 'Reset keys', info: 'If a button does nothing or the wrong thing', tap: () => ask('Reset keys?', 'Minecraft\'s own keys come back and mods lose theirs, so every on-screen button works. Zoom stays on C and free look on V.', 'Reset', () => toast(call('plainKeys') ? 'Keys are back to normal.' : 'Start this instance once, then try again.')) }));
 }
 
 // ---------------------------------------------------------------- more

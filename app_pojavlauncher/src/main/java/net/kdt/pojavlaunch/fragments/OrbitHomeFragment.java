@@ -195,10 +195,10 @@ public class OrbitHomeFragment extends MainMenuFragment {
             Tools.RenderersList r = Tools.getCompatibleRenderers(c); JSONArray renderers = new JSONArray(); String mine = p != null && r.rendererIds.contains(p.pojavRendererName) ? p.pojavRendererName : "opengles_mobileglues", mineName = "MobileGlues";
             for (int i = 0; i < r.rendererIds.size(); i++) { String id = r.rendererIds.get(i), n = rendererName(id, r.rendererDisplayNames[i]); if (id.equals(mine)) mineName = n; renderers.put(new JSONObject().put("id", id).put("name", n).put("info", rendererInfo(id))); }
             JSONArray layouts = new JSONArray(); String[] files = new File(Tools.CTRLMAP_PATH).list((d, n) -> n.endsWith(".json")); String layout = new File(LauncherPreferences.PREF_DEFAULTCTRL_PATH).getName();
-            if (files != null) for (String f : files) layouts.put(new JSONObject().put("file", f).put("name", f.equals("orbit_wasd.json") ? "WASD" : f.equals("default.json") ? "Joystick" : f.substring(0, f.length() - 5)));
+            if (files != null) for (String f : files) layouts.put(new JSONObject().put("file", f).put("name", f.equals("orbit_simple.json") ? "Simple" : f.equals("orbit_wasd.json") ? "All buttons, WASD" : f.equals("default.json") ? "All buttons, stick" : f.substring(0, f.length() - 5)));
             return new JSONObject().put("version", getString(R.string.orbit_version)).put("current", now).put("instances", instances).put("accounts", accounts).put("device", OrbitTune.device(c)).put("prefs", OrbitTune.prefs())
                     .put("options", new JSONObject(OrbitTune.read(new File(dir, "options.txt"), ':'))).put("mobile", new JSONObject(OrbitTune.read(OrbitTune.mobileFile(dir), '=')))
-                    .put("renderers", renderers).put("rendererId", mine).put("renderer", mineName).put("layouts", layouts).put("layout", layout);
+                    .put("renderers", renderers).put("rendererId", mine).put("renderer", mineName).put("layouts", layouts).put("layout", layout).put("last", OrbitTune.lastGame());
         } catch (Exception e) { Log.e(TAG, "state", e); return null; }
     }
     private static String rendererName(String id, String or) { switch (id) { case "opengles_mobileglues": return "MobileGlues"; case "opengles2": return "Krypton Wrapper"; case "opengles3_ltw": return "LTW"; case "opengles3_desktopgl_zink_kopper": return "Kopper Zink"; case "vulkan_zink": return "Zink"; default: return or; } }
@@ -274,6 +274,7 @@ public class OrbitHomeFragment extends MainMenuFragment {
         @JavascriptInterface public void setLayout(String file) { if (file.matches("[^/\\\\]+\\.json") && new File(Tools.CTRLMAP_PATH, file).isFile()) { LauncherPreferences.DEFAULT_PREF.edit().putString("defaultCtrl", Tools.CTRLMAP_PATH + "/" + file).commit(); LauncherPreferences.PREF_DEFAULTCTRL_PATH = Tools.CTRLMAP_PATH + "/" + file; } }
         @JavascriptInterface public void setRenderer(String id) { MinecraftProfile p = profile(); android.content.Context c = getContext(); if (p != null && c != null && Tools.checkRendererCompatible(c, id)) { p.pojavRendererName = id; LauncherProfiles.write(); } }
         @JavascriptInterface public String optimize(String how) { android.content.Context c = getContext(); try { return c == null ? "null" : new JSONObject().put("text", OrbitTune.apply(c, how)).put("state", OrbitHomeFragment.this.state()).toString(); } catch (JSONException e) { return "null"; } }
+        @JavascriptInterface public boolean plainKeys() { return OrbitTune.plainKeys(gameDir()); }
         @JavascriptInterface public void freeRam() { android.content.Context c = getContext(); if (c != null) OrbitTune.freeRam(c, OrbitHomeFragment.this::toast); }
         @JavascriptInterface public void listMods() {
             PojavApplication.sExecutorService.execute(() -> {

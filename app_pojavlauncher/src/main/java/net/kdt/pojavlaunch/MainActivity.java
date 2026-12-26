@@ -132,6 +132,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         Tools.useANGLE = minecraftProfile.useANGLE;
 
         String gameDirPath = Tools.getGameDirPath(minecraftProfile).getAbsolutePath();
+        OrbitTune.fixPackKeys(new java.io.File(gameDirPath));
         MCOptionUtils.load(gameDirPath);
 
         Intent gameServiceIntent = new Intent(this, GameService.class);

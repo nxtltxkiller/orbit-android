@@ -137,13 +137,16 @@ public class LauncherPreferences {
         // User may have deleted their default control
         String userDefCtrl = DEFAULT_PREF.getString("defaultCtrl", Tools.CTRLDEF_FILE);
         PREF_DEFAULTCTRL_PATH = FileUtils.exists(userDefCtrl) ? userDefCtrl : Tools.CTRLDEF_FILE;
-        // Orbit: W A S D (no joystick) is the default layout, set once; a layout you pick later is left alone
-        if (!DEFAULT_PREF.getBoolean("orbitWasdDefault", false)) {
-            String wasd = Tools.CTRLMAP_PATH + "/orbit_wasd.json";
-            try { Tools.copyAssetFile(ctx, "orbit_wasd.json", Tools.CTRLMAP_PATH, false); } catch (Exception ignored) { }
-            if (FileUtils.exists(wasd)) {
-                DEFAULT_PREF.edit().putString("defaultCtrl", wasd).putBoolean("orbitWasdDefault", true).apply();
-                PREF_DEFAULTCTRL_PATH = wasd;
+        // Orbit: the layout with only the buttons you need is the default, set once. A layout you made, changed or picked yourself stays.
+        if (!DEFAULT_PREF.getBoolean("orbitSimpleDefault", false)) {
+            String simple = Tools.CTRLMAP_PATH + "/orbit_simple.json", wasd = Tools.CTRLMAP_PATH + "/orbit_wasd.json";
+            try { Tools.copyAssetFile(ctx, "orbit_wasd.json", Tools.CTRLMAP_PATH, false); Tools.copyAssetFile(ctx, "orbit_simple.json", Tools.CTRLMAP_PATH, false); } catch (Exception ignored) { }
+            if (FileUtils.exists(simple)) {
+                SharedPreferences.Editor once = DEFAULT_PREF.edit().putBoolean("orbitSimpleDefault", true);
+                if (!DEFAULT_PREF.contains("defaultCtrl") || PREF_DEFAULTCTRL_PATH.equals(Tools.CTRLDEF_FILE) && asShipped(ctx, "default.json", Tools.CTRLDEF_FILE) || PREF_DEFAULTCTRL_PATH.equals(wasd) && asShipped(ctx, "orbit_wasd.json", wasd)) {
+                    once.putString("defaultCtrl", simple); PREF_DEFAULTCTRL_PATH = simple;
+                }
+                once.apply();
             }
         }
 
@@ -165,6 +168,11 @@ public class LauncherPreferences {
             PREF_DEFAULT_RUNTIME = MultiRTUtils.getInstalledRuntimes().get(0).name;
             LauncherPreferences.DEFAULT_PREF.edit().putString("defaultRuntime",LauncherPreferences.PREF_DEFAULT_RUNTIME).apply();
         }
+    }
+
+    /** Is this layout still the one that came with the app? */
+    private static boolean asShipped(Context ctx, String asset, String file) {
+        try (java.io.InputStream in = ctx.getAssets().open(asset)) { return Tools.read(in).trim().equals(Tools.read(file).trim()); } catch (Exception e) { return false; }
     }
 
     /**

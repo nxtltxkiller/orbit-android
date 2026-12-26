@@ -37,6 +37,7 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
     private ControlJoystickData mControlData;
     private int mLastDirectionInt = GamepadJoystick.DIRECTION_NONE;
     private int mCurrentDirectionInt = GamepadJoystick.DIRECTION_NONE;
+    private boolean mSprint;
     public ControlJoystick(ControlLayout parent, ControlJoystickData data) {
         super(parent.getContext());
         init(data, parent);
@@ -67,6 +68,10 @@ public class ControlJoystick extends JoystickView implements ControlInterface {
                     sendDirectionalKeycode(mLastDirectionInt, false);
                     sendDirectionalKeycode(mCurrentDirectionInt, true);
                 }
+                // Orbit: pushed all the way forward = sprint, so it needs no button of its own
+                boolean forward = mCurrentDirectionInt == DIRECTION_NORTH || mCurrentDirectionInt == DIRECTION_NORTH_EAST || mCurrentDirectionInt == DIRECTION_NORTH_WEST;
+                boolean sprint = forward && strength >= (mSprint ? 70 : 88);
+                if (sprint != mSprint) { mSprint = sprint; sendInput(mDirectionForwardLock, sprint); }
             }
 
             @Override

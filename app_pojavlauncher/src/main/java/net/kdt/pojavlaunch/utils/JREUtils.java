@@ -405,6 +405,9 @@ public class JREUtils {
             userArgs.add("-javaagent:"+new File(Tools.DIR_DATA,"arc_dns_injector/arc_dns_injector.jar").getAbsolutePath()+"=23.95.137.176");
         }
 
+        List<String> given = new java.util.ArrayList<>(userArgs);
+        given.addAll(JVMArgs);
+        userArgs.addAll(net.kdt.pojavlaunch.OrbitJava.memory(runtime.javaVersion, runtime.arch, LauncherPreferences.PREF_RAM_ALLOCATION, given));
         userArgs.addAll(JVMArgs);
         activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg,LauncherPreferences.PREF_RAM_ALLOCATION), Toast.LENGTH_SHORT).show());
         System.out.println(JVMArgs);
@@ -464,6 +467,7 @@ public class JREUtils {
 
                 "-Dnet.minecraft.clientmodname=" + Tools.APP_NAME,
                 "-Dfml.earlyprogresswindow=false", //Forge 1.14+ workaround
+                "-Dorbit.heat=" + net.kdt.pojavlaunch.OrbitTune.heatFile().getAbsolutePath(), "-Dorbit.report=" + net.kdt.pojavlaunch.OrbitTune.reportFile().getAbsolutePath(),
                 "-Dorbit.hz=" + Math.round(net.kdt.pojavlaunch.OrbitTune.hz(ctx)), // for the Orbit Mobile mod
                 "-Dloader.disable_forked_guis=true",
                 "-Djdk.lang.Process.launchMechanism=FORK" // Default is POSIX_SPAWN which requires starting jspawnhelper, which doesn't work on Android

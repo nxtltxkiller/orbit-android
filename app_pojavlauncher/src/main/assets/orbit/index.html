@@ -55,21 +55,30 @@
   <section class="page" id="p-tune" hidden>
     <div class="top"><h1>Tune</h1><p id="device"></p></div>
     <div class="card lead"><div><h2>Auto-Optimize</h2><p>Sets memory, resolution, chunks and effects for this device, in every instance.</p></div><button type="button" class="gold small" data-opt="auto">Start</button></div>
+    <div class="card lead" id="last" hidden><div><h2>Last game</h2><p id="lastText"></p></div><button type="button" class="get" id="lastDo"></button></div>
     <h3>Presets</h3>
     <div class="three">
       <button type="button" class="card tap" data-opt="fps"><b>Max FPS</b><span>Lower resolution, few chunks, no clouds, few particles.</span></button>
       <button type="button" class="card tap" data-opt="balanced"><b>Balanced</b><span>Sharp enough to aim, smooth enough to fight.</span></button>
       <button type="button" class="card tap" data-opt="quality"><b>Quality</b><span>Full resolution and more chunks, for strong devices.</span></button>
     </div>
-    <h3>Game</h3><div class="card rows" id="tuneGame"></div>
-    <h3>This device</h3><div class="card rows" id="tuneDevice"></div>
+    <h3>Game</h3><div class="card rows" id="tuneMain"></div>
+    <button type="button" class="fold" data-fold="tuneMore" aria-expanded="false"><span>More options</span><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+    <div id="tuneMore" hidden>
+      <h3>Picture and speed</h3><div class="card rows" id="tuneGame"></div>
+      <h3>This device</h3><div class="card rows" id="tuneDevice"></div>
+    </div>
   </section>
 
   <section class="page" id="p-controls" hidden>
-    <div class="top"><h1>Controls</h1><p>Touch buttons, gyro aim and gamepads.</p></div>
-    <div class="card rows" id="ctlOpen"></div>
-    <h3>Touch</h3><div class="card rows" id="ctlTouch"></div>
-    <h3>Gyro aim</h3><div class="card rows" id="ctlGyro"></div>
+    <div class="top"><h1>Controls</h1><p>Ready to play. Change only what you want to.</p></div>
+    <div class="card rows" id="ctlMain"></div>
+    <button type="button" class="fold" data-fold="ctlMore" aria-expanded="false"><span>More options</span><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+    <div id="ctlMore" hidden>
+      <h3>Touch</h3><div class="card rows" id="ctlTouch"></div>
+      <h3 id="gyroHead">Gyro aim</h3><div class="card rows" id="ctlGyro"></div>
+      <h3>Keys and gamepad</h3><div class="card rows" id="ctlKeys"></div>
+    </div>
   </section>
 
   <section class="page" id="p-more" hidden>

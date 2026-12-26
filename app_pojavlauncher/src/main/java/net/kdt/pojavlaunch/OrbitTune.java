@@ -87,7 +87,7 @@ public final class OrbitTune {
     }
 
     // ------------------------------------------------------------------ settings files
-    public static final Set<String> OPTIONS = new HashSet<>(Arrays.asList("renderDistance", "maxFps")), MOBILE = new HashSet<>(Arrays.asList("goal", "picture", "load", "low-latency", "smallest"));
+    public static final Set<String> OPTIONS = new HashSet<>(Arrays.asList("renderDistance", "maxFps")), MOBILE = new HashSet<>(Arrays.asList("goal", "picture", "load", "low-latency", "smallest", "heat", "hud"));
     public static File mobileFile(File gameDir) { return new File(gameDir, "config/orbit-mobile.properties"); }
     private static List<File> gameDirs() {
         List<File> l = new ArrayList<>(); File main = new File(Tools.DIR_GAME_NEW); l.add(main);
@@ -110,6 +110,29 @@ public final class OrbitTune {
             return part.renameTo(f);
         } catch (IOException | RuntimeException e) { return false; }
     }
+
+    // ------------------------------------------------------------------ keys
+    /** Minecraft's own keys, which the on-screen buttons and a tap on the hotbar press. Sprint is on W: going forward is running. */
+    private static final String[][] KEYS = {{"forward", "w"}, {"left", "a"}, {"back", "s"}, {"right", "d"}, {"jump", "space"}, {"sneak", "left.shift"}, {"sprint", "w"}, {"drop", "q"}, {"inventory", "e"}, {"chat", "t"}, {"playerlist", "tab"}, {"command", "slash"}, {"swapOffhand", "f"}, {"togglePerspective", "f5"},
+            {"toggleGui", "f1"}, {"screenshot", "f2"}, {"fullscreen", "f11"}, {"advancements", "l"}, {"socialInteractions", "p"}, {"quickActions", "g"}, {"saveToolbarActivator", "c"}, {"loadToolbarActivator", "x"}, {"hotbar.1", "1"}, {"hotbar.2", "2"}, {"hotbar.3", "3"}, {"hotbar.4", "4"}, {"hotbar.5", "5"}, {"hotbar.6", "6"}, {"hotbar.7", "7"}, {"hotbar.8", "8"}, {"hotbar.9", "9"}};
+    /** Puts Minecraft's own keys back and takes the keys away that mods want for themselves (zoom and free look keep theirs). */
+    public static boolean plainKeys(File gameDir) {
+        File f = new File(gameDir, "options.txt"); Map<String, String> is = read(f, ':'), to = new LinkedHashMap<>(); String w = is.get("key_key.forward"); if (is.isEmpty() || w != null && !w.startsWith("key.")) return false;   // Minecraft before 1.13 writes keys as numbers
+        for (Map.Entry<String, String> e : is.entrySet()) if (e.getKey().startsWith("key_") && !e.getKey().startsWith("key_key.debug.") && !e.getValue().startsWith("key.mouse.") && !e.getKey().equals("key_zoomify.key.zoom") && !e.getKey().equals("key_freelook.key.activate") && !e.getValue().equals("key.keyboard.unknown")) to.put(e.getKey(), "key.keyboard.unknown");
+        for (String[] k : KEYS) to.put("key_key." + k[0], "key.keyboard." + k[1]);
+        to.put("key_key.attack", "key.mouse.left"); to.put("key_key.use", "key.mouse.right"); to.put("key_key.pickItem", "key.mouse.middle");
+        return write(f, ':', to);
+    }
+    /** The first Orbit packs came with one player's own keys: slots 5 to 9, Drop and Off hand did nothing on a phone. Only that very set is put right. */
+    public static void fixPackKeys(File gameDir) {
+        Map<String, String> o = read(new File(gameDir, "options.txt"), ':');
+        if ("key.keyboard.r".equals(o.get("key_key.hotbar.5")) && "key.keyboard.x".equals(o.get("key_key.hotbar.7")) && "key.keyboard.f".equals(o.get("key_key.hotbar.9")) && "key.keyboard.j".equals(o.get("key_key.drop"))) plainKeys(gameDir);
+    }
+
+    // ------------------------------------------------------------------ last game and heat
+    public static File reportFile() { return new File(Tools.DIR_DATA, "orbit-last-game.json"); }
+    public static File heatFile() { return new File(Tools.DIR_CACHE, "orbit-heat"); }
+    public static JSONObject lastGame() { try { return new JSONObject(Tools.read(reportFile())); } catch (IOException | JSONException | RuntimeException e) { return null; } }
 
     // ------------------------------------------------------------------ memory
     /** Asks Android to stop other apps' background processes: never the app in front, system apps or Orbit. */

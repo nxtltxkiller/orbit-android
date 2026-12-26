@@ -66,6 +66,28 @@ public final class LowLatency {
     /** Processor time of a thread in ns, -1 when it is gone. */
     private static long cpu(int tid) { try { String s = Tools.read("/proc/self/task/" + tid + "/schedstat"); return Long.parseLong(s.substring(0, s.indexOf(' '))); } catch (Exception e) { return -1; } }
 
+    // ------------------------------------------------------------------ heat, for the Orbit Mobile mod: "how near to slowing down, 1 = there" and Android's word for it, every 5 seconds
+    private android.os.HandlerThread mHeatThread; private android.os.Handler mHeat;
+    private void startHeat() {
+        if (mHeat != null) return;
+        mHeatThread = new android.os.HandlerThread("Orbit heat", android.os.Process.THREAD_PRIORITY_BACKGROUND); mHeatThread.start(); mHeat = new android.os.Handler(mHeatThread.getLooper()); mHeat.post(this::heat);
+    }
+    private void stopHeat() { if (mHeat == null) return; mHeat.removeCallbacksAndMessages(null); mHeatThread.quit(); mHeat = null; mHeatThread = null; }
+    private void heat() {
+        android.os.Handler h = mHeat; if (h == null) return;
+        try {
+            android.os.PowerManager p = (android.os.PowerManager) mActivity.getSystemService(Context.POWER_SERVICE); float near = Float.NaN; int status = 0;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) near = p.getThermalHeadroom(10);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) status = p.getCurrentThermalStatus();
+            else {   // older phones only tell how warm the battery is
+                android.content.Intent b = mActivity.registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED)); int t = b == null ? 0 : b.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, 0);
+                status = t >= 470 ? 3 : t >= 440 ? 2 : t >= 410 ? 1 : 0;
+            }
+            Tools.write(OrbitTune.heatFile().getPath(), near + " " + status);
+        } catch (Throwable notHere) { return; }
+        h.postDelayed(this::heat, 5000);
+    }
+
     /** Call once the game window exists (refresh rate and post-processing are window settings). */
     public void setupWindow() {
         if (!LauncherPreferences.PREF_LOW_LATENCY) return;
@@ -86,7 +108,7 @@ public final class LowLatency {
     }
 
     public void acquire() {
-        startHints();
+        startHints(); startHeat();
         if (!LauncherPreferences.PREF_LOW_LATENCY || mLock != null) return;
         try {
             WifiManager wm = (WifiManager) mActivity.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
@@ -98,7 +120,7 @@ public final class LowLatency {
     }
 
     public void release() {
-        stopHints();
+        stopHints(); stopHeat();
         try { if (mLock != null && mLock.isHeld()) mLock.release(); } catch (Throwable ignored) { }
         mLock = null;
     }
