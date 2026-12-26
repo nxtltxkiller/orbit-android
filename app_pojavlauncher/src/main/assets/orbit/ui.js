@@ -36,7 +36,12 @@ function slider(name, info, v, min, max, step, unit, change) {
   const out = make('output'), i = make('input'), r = row({ name, info, end: out }); r.classList.add('wide');
   Object.assign(i, { type: 'range', min, max, step, value: v }); i.setAttribute('aria-label', name);
   const show = () => { out.textContent = unit(+i.value); i.style.setProperty('--at', (i.value - min) / (max - min) * 100 + '%'); };
-  i.oninput = show; i.onchange = () => change(+i.value); show(); r.append(i); return r;
+  // a thumb that lands on a slider while the page is being scrolled must not change it
+  let from, up; const lift = scroll => { if (from && scroll) from.scroll = true; if (from?.scroll) { i.value = from.v; show(); } clearTimeout(up); up = setTimeout(() => from = null, 150); };
+  i.onpointerdown = e => { clearTimeout(up); from = { x: e.clientX, y: e.clientY, v: i.value }; };
+  i.onpointermove = e => { if (from && !from.slide && !from.scroll) { const x = Math.abs(e.clientX - from.x), y = Math.abs(e.clientY - from.y); if (x > 8 || y > 8) from[y > x ? 'scroll' : 'slide'] = true; } };
+  i.onpointerup = () => lift(false); i.onpointercancel = () => lift(true);
+  i.oninput = show; i.onchange = () => { if (from?.scroll) { i.value = from.v; show(); } else change(+i.value); }; show(); r.append(i); return r;
 }
 function choice(name, info, options, now, change) {
   const c = make('span', 'choice'), t = make('span', '', options.find(o => o[0] === now)?.[1] ?? ''); c.append(t, icon('i-down'));
@@ -200,7 +205,7 @@ function drawControls() {
     prefSwitch('snapTap', true, 'Last key wins', 'Pressing the opposite direction lets go of the one you hold'),
     prefSwitch('fastTouch', true, 'Fast touch', 'Touches go to the game at once instead of waiting for the next screen update'),
     prefSwitch('disableGestures', false, 'Only buttons', 'No tap to place or hold to break on the world itself'),
-    prefSwitch('phoneHud', true, 'Phone overlay', 'Clicks a second, battery, heat and free memory in the corner'));
+    prefSwitch('phoneHud', true, 'Phone overlay', 'Clicks a second, battery and heat in the corner'));
   $('#gyroHead').hidden = $('#ctlGyro').hidden = !gyro;
   fill('#ctlGyro',
     slider('Up and down', 'On its own, if you want it slower or faster than left and right', pref('gyroSensY', 100), 10, 300, 5, pct, v => setPref('gyroSensY', v)), slider('Deadzone', 'Ignores shaky hands', pref('gyroDeadzone', 0), 0, 50, 1, v => v, v => setPref('gyroDeadzone', v)),

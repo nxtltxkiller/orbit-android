@@ -61,14 +61,14 @@ public final class PhoneHud {
         ViewGroup root = mActivity.findViewById(android.R.id.content);
         if (root == null) return;
         mView = new TextView(mActivity);
-        mView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+        mView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
         mView.setTextColor(0xFFF5F6F7);
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable(); bg.setColor(0xA6101114); bg.setCornerRadius(9 * mActivity.getResources().getDisplayMetrics().density); mView.setBackground(bg);
         mView.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(mActivity, R.font.poppins_semibold));
         int p = (int) (4 * mActivity.getResources().getDisplayMetrics().density);
-        mView.setPadding(p * 2, p, p * 2, p);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-        lp.setMargins(p, p, p, p);
+        mView.setPadding(p * 2, p / 2, p * 2, p / 2);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);   // the corners at the top hold buttons, the middle holds the hotbar
+        lp.setMargins(p * 4, 0, 0, p / 2);
         root.addView(mView, lp);
     }
 
@@ -94,8 +94,7 @@ public final class PhoneHud {
         ActivityManager am = (ActivityManager) mActivity.getSystemService(Context.ACTIVITY_SERVICE);
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         if (am != null) am.getMemoryInfo(mi);
-        long freeMb = mi.availMem / (1024 * 1024);
-        mPhone = String.format(Locale.ROOT, "%s%%  %s°C  %d MB free", pct < 0 ? "?" : pct, tempC < 0 ? "?" : tempC, freeMb);
+        mPhone = String.format(Locale.ROOT, "%s%%  %s°C%s", pct < 0 ? "?" : pct, tempC < 0 ? "?" : tempC, mi.lowMemory ? "  Low memory" : "");
         mHot = tempC >= HOT_C || mi.lowMemory;
     }
 }

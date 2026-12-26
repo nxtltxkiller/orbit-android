@@ -17,7 +17,8 @@ public final class OrbitJava {
         for (String a : given) if (a != null && (a.contains("GC") || a.contains("InitiatingHeap") || a.contains("G1Heap"))) return new ArrayList<>();
         if (java < 11 || arch == null || !arch.contains("64")) return new ArrayList<>();   // the Java of 32-bit phones may be built without this collector
         int limit = Math.max(45, Math.min(65, 65000 / Math.max(1, heapMb)));   // the game needs some 450 MB for good
-        return new ArrayList<>(Arrays.asList("-XX:+UseG1GC", "-XX:MaxGCPauseMillis=50", "-XX:+ParallelRefProcEnabled", "-XX:G1HeapRegionSize=" + (heapMb < 2048 ? 8 : 16) + "M",
+        return new ArrayList<>(Arrays.asList("-XX:+IgnoreUnrecognizedVMOptions",   // a phone's Java that does not know one of these starts all the same
+                "-XX:+UseG1GC", "-XX:MaxGCPauseMillis=50", "-XX:+ParallelRefProcEnabled", "-XX:G1HeapRegionSize=" + (heapMb < 2048 ? 8 : 16) + "M",
                 "-XX:-G1UseAdaptiveIHOP", "-XX:InitiatingHeapOccupancyPercent=" + limit,
                 "-XX:+DisableExplicitGC",        // some mods ask for a full round: half a second on a phone
                 "-XX:+PerfDisableSharedMem"));   // Java keeps notes in a file, and waits for the phone's storage to take them

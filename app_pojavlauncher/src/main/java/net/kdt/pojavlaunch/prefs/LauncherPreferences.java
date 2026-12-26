@@ -138,9 +138,9 @@ public class LauncherPreferences {
         String userDefCtrl = DEFAULT_PREF.getString("defaultCtrl", Tools.CTRLDEF_FILE);
         PREF_DEFAULTCTRL_PATH = FileUtils.exists(userDefCtrl) ? userDefCtrl : Tools.CTRLDEF_FILE;
         // Orbit: the layout with only the buttons you need is the default, set once. A layout you made, changed or picked yourself stays.
+        String simple = Tools.CTRLMAP_PATH + "/orbit_simple.json", wasd = Tools.CTRLMAP_PATH + "/orbit_wasd.json";
+        try { Tools.copyAssetFile(ctx, "orbit_wasd.json", Tools.CTRLMAP_PATH, false); Tools.copyAssetFile(ctx, "orbit_simple.json", Tools.CTRLMAP_PATH, false); } catch (Exception ignored) { }
         if (!DEFAULT_PREF.getBoolean("orbitSimpleDefault", false)) {
-            String simple = Tools.CTRLMAP_PATH + "/orbit_simple.json", wasd = Tools.CTRLMAP_PATH + "/orbit_wasd.json";
-            try { Tools.copyAssetFile(ctx, "orbit_wasd.json", Tools.CTRLMAP_PATH, false); Tools.copyAssetFile(ctx, "orbit_simple.json", Tools.CTRLMAP_PATH, false); } catch (Exception ignored) { }
             if (FileUtils.exists(simple)) {
                 SharedPreferences.Editor once = DEFAULT_PREF.edit().putBoolean("orbitSimpleDefault", true);
                 if (!DEFAULT_PREF.contains("defaultCtrl") || PREF_DEFAULTCTRL_PATH.equals(Tools.CTRLDEF_FILE) && asShipped(ctx, "default.json", Tools.CTRLDEF_FILE) || PREF_DEFAULTCTRL_PATH.equals(wasd) && asShipped(ctx, "orbit_wasd.json", wasd)) {
